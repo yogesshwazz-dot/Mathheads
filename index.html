@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no" />
+<title id="doc-title">Yogzz Math Heads</title>
+<meta id="doc-description" name="description" content="" />
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+
+<link rel="icon" href="assets/logo.png" type="image/png" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<div id="crt-wrapper">
+  <div id="scanlines"></div>
+  <div id="vignette"></div>
+  <div id="flash-overlay"></div>
+
+
+  <section id="screen-splash" class="screen active">
+    <div class="splash-inner">
+      <img src="assets/logo.png" alt="Yogzz Math Heads" class="splash-logo" />
+      <div class="splash-bar"><div class="splash-bar-fill"></div></div>
+      <p class="splash-text blink" data-i18n="splash.insertCoin"></p>
+    </div>
+  </section>
+
+
+  <section id="screen-menu" class="screen">
+    <div class="cabinet-marquee">
+      <img src="assets/logo.png" alt="Yogzz Math Heads" class="menu-logo" />
+    </div>
+    <p class="tagline">
+      <span class="t-green" data-i18n="menu.tagFast"></span>
+      <span class="t-dot">•</span>
+      <span class="t-blue" data-i18n="menu.tagSolve"></span>
+      <span class="t-dot">•</span>
+      <span class="t-gold" data-i18n="menu.tagWin"></span>
+    </p>
+
+    <nav class="menu-buttons">
+      <button class="arcade-btn primary" id="btn-play" data-i18n="menu.play"></button>
+      <button class="arcade-btn" id="btn-instructions" data-i18n="menu.howToPlay"></button>
+      <button class="arcade-btn" id="btn-settings" data-i18n="menu.settings"></button>
+      <button class="arcade-btn" id="btn-credits" data-i18n="menu.credits"></button>
+    </nav>
+
+    <div class="menu-highscore">
+      <span data-i18n="menu.highScoreLabel"></span> <span id="menu-highscore-val">0</span>
+    </div>
+
+    <footer class="dev-footer" data-i18n="menu.footer"></footer>
+  </section>
+
+  <section id="screen-instructions" class="screen">
+    <div class="panel">
+      <h2 class="panel-title" data-i18n="instructions.title"></h2>
+      <ul class="instructions-list" id="instructions-list"></ul>
+      <button class="arcade-btn primary" data-nav="menu" data-i18n="instructions.back"></button>
+    </div>
+  </section>
+
+  <section id="screen-settings" class="screen">
+    <div class="panel">
+      <h2 class="panel-title" data-i18n="settings.title"></h2>
+
+      <div class="setting-row">
+        <span data-i18n="settings.music"></span>
+        <button class="toggle-btn" id="toggle-music" data-on="true"></button>
+      </div>
+      <div class="setting-row">
+        <span data-i18n="settings.sfx"></span>
+        <button class="toggle-btn" id="toggle-sfx" data-on="true"></button>
+      </div>
+      <div class="setting-row">
+        <span data-i18n="settings.crt"></span>
+        <button class="toggle-btn" id="toggle-crt" data-on="true"></button>
+      </div>
+      <div class="setting-row">
+        <span data-i18n="settings.shake"></span>
+        <button class="toggle-btn" id="toggle-shake" data-on="true"></button>
+      </div>
+      <div class="setting-row">
+        <span data-i18n="settings.difficulty"></span>
+        <div class="diff-group" id="diff-group">
+          <button class="diff-btn" data-diff="easy" data-i18n="settings.easy"></button>
+          <button class="diff-btn active" data-diff="normal" data-i18n="settings.normal"></button>
+          <button class="diff-btn" data-diff="hard" data-i18n="settings.hard"></button>
+        </div>
+      </div>
+
+      <button class="arcade-btn danger" id="btn-reset-score" data-i18n="settings.resetScore"></button>
+      <button class="arcade-btn primary" data-nav="menu" data-i18n="settings.back"></button>
+    </div>
+  </section>
+
+  <section id="screen-game" class="screen">
+
+    <!-- HUD -->
+    <div id="hud">
+      <div class="hud-left">
+        <img src="assets/logo.png" class="hud-logo" alt="logo" />
+        <div class="hud-stat"><span class="hud-label" data-i18n="hud.level"></span><span id="hud-level">1</span></div>
+      </div>
+
+      <div class="hud-center">
+        <div id="question-box">
+          <span id="question-text">? + ? = ?</span>
+        </div>
+        <div id="timer-bar-wrap"><div id="timer-bar-fill"></div></div>
+      </div>
+
+      <div class="hud-right">
+        <div class="hud-stat"><span class="hud-label" data-i18n="hud.score"></span><span id="hud-score">0</span></div>
+        <div class="hud-stat"><span class="hud-label" data-i18n="hud.best"></span><span id="hud-highscore">0</span></div>
+        <div class="hud-stat" id="hud-lives">❤️❤️❤️</div>
+        <button id="btn-pause" title="Pause">⏸</button>
+      </div>
+    </div>
+
+    <div id="combo-badge" class="hidden"><span data-i18n="gameplay.comboPrefix"></span><span id="combo-val">1</span></div>
+
+    <div id="game-viewport">
+      <canvas id="game-canvas"></canvas>
+      <div id="floating-text-layer"></div>
+    </div>
+
+    <div id="touch-controls" aria-hidden="true">
+      <div class="dpad">
+        <button class="dpad-btn" id="dpad-up">▲</button>
+        <button class="dpad-btn" id="dpad-left">◀</button>
+        <button class="dpad-btn" id="dpad-down">▼</button>
+        <button class="dpad-btn" id="dpad-right">▶</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="screen-pause" class="screen overlay-screen">
+    <div class="panel">
+      <h2 class="panel-title" data-i18n="pause.title"></h2>
+      <button class="arcade-btn primary" id="btn-resume" data-i18n="pause.resume"></button>
+      <button class="arcade-btn" id="btn-pause-settings" data-i18n="pause.settings"></button>
+      <button class="arcade-btn danger" id="btn-quit" data-i18n="pause.quit"></button>
+    </div>
+  </section>
+
+  <section id="screen-levelcomplete" class="screen overlay-screen">
+    <div class="panel">
+      <h2 class="panel-title t-green">
+        <span data-i18n="levelComplete.titlePrefix"></span> <span id="lc-level">1</span> <span data-i18n="levelComplete.titleSuffix"></span>
+      </h2>
+      <p class="result-line"><span data-i18n="levelComplete.score"></span> <span id="lc-score">0</span></p>
+      <p class="result-line"><span data-i18n="levelComplete.comboBonus"></span> <span id="lc-bonus">0</span></p>
+      <button class="arcade-btn primary" id="btn-next-level" data-i18n="levelComplete.next"></button>
+    </div>
+    <canvas id="confetti-canvas"></canvas>
+  </section>
+
+  <section id="screen-gameover" class="screen">
+    <div class="splash-inner">
+      <img src="assets/logo.png" alt="Yogzz Math Heads" class="menu-logo dim" />
+      <h2 class="panel-title t-red" data-i18n="gameOver.title"></h2>
+      <p class="result-line"><span data-i18n="gameOver.finalScore"></span> <span id="go-score">0</span></p>
+      <p class="result-line"><span data-i18n="gameOver.highScore"></span> <span id="go-highscore">0</span></p>
+      <p class="result-line" id="go-newbest" data-i18n="gameOver.newBest"></p>
+      <div class="menu-buttons">
+        <button class="arcade-btn primary" id="btn-retry" data-i18n="gameOver.retry"></button>
+        <button class="arcade-btn" data-nav="menu" data-i18n="gameOver.menu"></button>
+      </div>
+      <footer class="dev-footer" data-i18n="menu.footer"></footer>
+    </div>
+  </section>
+
+  <section id="screen-victory" class="screen">
+    <div class="splash-inner">
+      <img src="assets/logo.png" alt="Yogzz Math Heads" class="menu-logo glow" />
+      <h2 class="panel-title t-gold" data-i18n="victory.title"></h2>
+      <p class="result-line" data-i18n="victory.subtitle"></p>
+      <p class="result-line"><span data-i18n="victory.finalScore"></span> <span id="vic-score">0</span></p>
+      <div class="menu-buttons">
+        <button class="arcade-btn primary" id="btn-play-again" data-i18n="victory.playAgain"></button>
+        <button class="arcade-btn" data-nav="menu" data-i18n="victory.menu"></button>
+      </div>
+      <footer class="dev-footer" data-i18n="menu.footer"></footer>
+    </div>
+    <canvas id="confetti-canvas-victory"></canvas>
+  </section>
+
+  <section id="screen-credits" class="screen">
+    <div class="splash-inner">
+      <img src="assets/logo.png" alt="Yogzz Math Heads" class="menu-logo" />
+      <h2 class="panel-title t-blue" data-i18n="credits.title"></h2>
+      <p class="result-line" data-i18n="credits.role"></p>
+      <p class="result-line t-gold" data-i18n="credits.dev"></p>
+      <p class="result-line small" data-i18n="credits.tech"></p>
+      <p class="result-line small" data-i18n="credits.blurb"></p>
+      <button class="arcade-btn primary" data-nav="menu" data-i18n="instructions.back"></button>
+    </div>
+  </section>
+
+</div>
+
+<script src="lang/en.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

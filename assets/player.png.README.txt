@@ -1,0 +1,5 @@
+No player.png was supplied, so the player "Math Head" is drawn
+procedurally on the canvas (see Game.drawPlayer in script.js) using the
+logo's color palette. Drop a player.png sprite in this assets/ folder
+and swap drawPlayer() to draw that image instead, if you'd like a custom
+character sprite.
